@@ -9,7 +9,7 @@ declare(strict_types=1);
  * reads it. Leaves nothing behind: the module it creates is removed.
  *
  * Run in the app container, from the project root, with APP_ENV=dev:
- *     php vendor/semitexa/mcp/tests/E2e/build-a-page.php
+ *     php vendor/semitexa/mcp-dev/tests/E2e/build-a-page.php
  * Prints one line per step; exits non-zero on the first that fails.
  */
 

@@ -53,7 +53,9 @@ final class McpServeCommand extends BaseCommand
 
         $console = $this->getApplication();
         $scriptFilename = $_SERVER['SCRIPT_FILENAME'] ?? '';
-        $script = realpath(is_string($scriptFilename) ? $scriptFilename : '') ?: (realpath(ProjectRoot::get() . '/vendor/bin/semitexa') ?: '');
+        $script = self::scriptFile(is_string($scriptFilename) ? $scriptFilename : '')
+            ?? self::scriptFile(ProjectRoot::get() . '/vendor/bin/semitexa')
+            ?? '';
         $providers = $this->providers->all($report);
         if ($console !== null && $script !== '') {
             // First, so a package cannot take one of these names.
@@ -65,5 +67,20 @@ final class McpServeCommand extends BaseCommand
         (new StdioTransport())->run($server, STDIN, STDOUT);
 
         return self::SUCCESS;
+    }
+
+    /**
+     * The console script to run tools with: a file that exists, by its real
+     * path. realpath('') is the working directory, which PHP runs as nothing
+     * at all (CodeRabbit, mcp-dev#1).
+     */
+    public static function scriptFile(string $candidate): ?string
+    {
+        if ($candidate === '') {
+            return null;
+        }
+        $path = realpath($candidate);
+
+        return $path !== false && is_file($path) ? $path : null;
     }
 }
