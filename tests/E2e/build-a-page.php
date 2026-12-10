@@ -14,9 +14,13 @@ declare(strict_types=1);
  */
 
 $root = getcwd();
-$module = 'McpProof' . substr(bin2hex(random_bytes(3)), 0, 5);
+// A name no module has yet: cleanup removes the directory, so it must be one
+// this run creates, never a module that happened to share the random name.
+do {
+    $module = 'McpProof' . substr(bin2hex(random_bytes(3)), 0, 5);
+    $moduleDir = "{$root}/src/modules/{$module}";
+} while (file_exists($moduleDir));
 $path = '/' . strtolower($module) . '/pricing';
-$moduleDir = "{$root}/src/modules/{$module}";
 
 $server = proc_open([PHP_BINARY, 'vendor/bin/semitexa', 'mcp:serve'], [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes, $root);
 if (!is_resource($server)) {
