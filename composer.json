@@ -1,0 +1,40 @@
+{
+    "name": "semitexa/mcp-dev",
+    "description": "Semitexa MCP Dev - the development MCP server through which a coding agent builds and checks a Semitexa app",
+    "type": "semitexa-module",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "semitexa/core": "*",
+        "semitexa/mcp": "*",
+        "semitexa/dev": ">=2026.11.07.0502 || dev-master"
+    },
+    "autoload": {
+        "psr-4": {
+            "Semitexa\\McpDev\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Semitexa\\McpDev\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "semitexa": {
+            "floors": {
+                "semitexa/dev": "2026.11.07.0502"
+            }
+        },
+        "semitexa-module": {
+            "extends": null
+        }
+    },
+    "keywords": [
+        "semitexa",
+        "mcp",
+        "model-context-protocol",
+        "ai",
+        "agents",
+        "dev"
+    ]
+}
