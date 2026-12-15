@@ -84,7 +84,14 @@ final class ProjectDocs implements McpResourceProviderInterface
                 if (!$file instanceof \SplFileInfo || $file->getExtension() !== 'md') {
                     continue;
                 }
-                $meta = self::frontMatter((string) file_get_contents($file->getPathname(), length: 4096));
+                // An unreadable page read as '' had no id: left out, and the
+                // index without it kept for the worker's life. Said, and
+                // nothing is kept, so a fixed permission is seen next time.
+                $head = @file_get_contents($file->getPathname(), length: 4096);
+                if ($head === false) {
+                    throw new \RuntimeException(sprintf('The docs page %s cannot be read.', substr($file->getPathname(), strlen($dir) + 1)));
+                }
+                $meta = self::frontMatter($head);
                 if (($meta['id'] ?? '') === '' || in_array($meta['status'] ?? '', ['draft', 'archived'], true)) {
                     continue;
                 }
