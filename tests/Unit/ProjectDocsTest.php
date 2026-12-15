@@ -84,6 +84,7 @@ final class ProjectDocsTest extends TestCase
     #[Test]
     public function an_unreadable_docs_page_is_an_error_and_the_index_without_it_is_not_kept(): void
     {
+        $readableBefore = UnreadablePageTree::$readable;
         stream_wrapper_register('mcp-docs-tree', UnreadablePageTree::class);
         try {
             $docs = (new ProjectDocs())->inProject('mcp-docs-tree://project');
@@ -101,7 +102,7 @@ final class ProjectDocsTest extends TestCase
             self::assertSame(['semitexa://docs/events/locked'], $uris, 'readable now, and listed: nothing was kept');
         } finally {
             stream_wrapper_unregister('mcp-docs-tree');
-            UnreadablePageTree::$readable = true;
+            UnreadablePageTree::$readable = $readableBefore;
         }
     }
 
