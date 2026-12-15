@@ -77,9 +77,124 @@ final class ProjectDocsTest extends TestCase
         }
     }
 
+    /**
+     * id-mcp-project-docs-unreadable-cached: an unreadable page was read as
+     * '', had no id, and was left out of an index the worker then kept.
+     */
+    #[Test]
+    public function an_unreadable_docs_page_is_an_error_and_the_index_without_it_is_not_kept(): void
+    {
+        stream_wrapper_register('mcp-docs-tree', UnreadablePageTree::class);
+        try {
+            $docs = (new ProjectDocs())->inProject('mcp-docs-tree://project');
+            UnreadablePageTree::$readable = false;
+            $refusal = null;
+            try {
+                $docs->resources();
+            } catch (\RuntimeException $e) {
+                $refusal = $e->getMessage();
+            }
+            self::assertSame('The docs page events/locked.md cannot be read.', $refusal, 'not left out in silence');
+
+            UnreadablePageTree::$readable = true;
+            $uris = array_map(static fn (McpResourceEntry $r): string => $r->uri, $docs->resources());
+            self::assertSame(['semitexa://docs/events/locked'], $uris, 'readable now, and listed: nothing was kept');
+        } finally {
+            stream_wrapper_unregister('mcp-docs-tree');
+            UnreadablePageTree::$readable = true;
+        }
+    }
+
     private function docs(): ProjectDocs
     {
         return (new ProjectDocs())->inProject($this->root);
+    }
+}
+
+/** A docs tree of one page, events/locked.md, that opens only while $readable. */
+final class UnreadablePageTree
+{
+    public static bool $readable = true;
+
+    /** @var resource|null */
+    public $context;
+
+    /** @var list<string> */
+    private array $entries = [];
+
+    private string $content = '';
+
+    private int $position = 0;
+
+    /** @return array<string, int>|false */
+    public function url_stat(string $path, int $flags): array|false
+    {
+        $rest = substr($path, strlen('mcp-docs-tree://project'));
+        if ($rest === '/vendor/semitexa/docs/docs/en/events/locked.md') {
+            return ['mode' => 0o100644, 'size' => 64];
+        }
+        if (in_array($rest, ['', '/vendor', '/vendor/semitexa', '/vendor/semitexa/docs', '/vendor/semitexa/docs/docs', '/vendor/semitexa/docs/docs/en', '/vendor/semitexa/docs/docs/en/events'], true)) {
+            return ['mode' => 0o040755];
+        }
+
+        return false;
+    }
+
+    private string $dir = '';
+
+    public function dir_opendir(string $path, int $options): bool
+    {
+        $this->dir = rtrim(substr($path, strlen('mcp-docs-tree://project')), '/');
+
+        return $this->dir_rewinddir();
+    }
+
+    public function dir_readdir(): string|false
+    {
+        return array_shift($this->entries) ?? false;
+    }
+
+    public function dir_rewinddir(): bool
+    {
+        $this->entries = match ($this->dir) {
+            '/vendor/semitexa/docs/docs/en' => ['events'],
+            '/vendor/semitexa/docs/docs/en/events' => ['locked.md'],
+            default => [],
+        };
+
+        return true;
+    }
+
+    public function dir_closedir(): bool
+    {
+        return true;
+    }
+
+    public function stream_open(string $path, string $mode, int $options, ?string &$openedPath): bool
+    {
+        $this->content = "---\nid: events/locked\ntitle: Locked\n---\n# Locked";
+        $this->position = 0;
+
+        return self::$readable;
+    }
+
+    public function stream_read(int $count): string
+    {
+        $chunk = substr($this->content, $this->position, $count);
+        $this->position += strlen($chunk);
+
+        return $chunk;
+    }
+
+    public function stream_eof(): bool
+    {
+        return $this->position >= strlen($this->content);
+    }
+
+    /** @return array<string, int> */
+    public function stream_stat(): array
+    {
+        return ['mode' => 0o100644, 'size' => strlen($this->content)];
     }
 }
 
