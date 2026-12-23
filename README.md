@@ -30,7 +30,7 @@ claude mcp add semitexa -- "/path/to/project/bin/semitexa" mcp
 
 The second form is for Cursor (`.cursor/mcp.json`) and Claude Desktop (`claude_desktop_config.json`).
 
-Protocol versions `2025-06-18`, `2025-03-26` and `2024-11-05` are answered; a client asking for another gets the newest.
+Protocol versions `2025-11-25`, `2025-06-18`, `2025-03-26` and `2024-11-05` are answered; a client asking for another gets the newest.
 
 ### Over HTTP, on this machine
 
