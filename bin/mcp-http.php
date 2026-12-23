@@ -63,7 +63,7 @@ final class SemitexaMcpHttpBridge
      * The versions McpServer::PROTOCOL_VERSIONS speaks. Kept equal by
      * McpHttpBridgeTest: this file loads no class to ask.
      */
-    public const PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
+    public const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 
     private const MAX_HEADER_BYTES = 16384;
     private const MAX_BODY_BYTES = 4 * 1024 * 1024;
