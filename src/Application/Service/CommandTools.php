@@ -537,7 +537,12 @@ final class CommandTools implements McpToolProviderInterface
             return $text;
         }
 
-        $kept = mb_strcut($text, 0, $max, 'UTF-8');
+        // Between letters: a byte 10xxxxxx goes on with one. By hand, because no polyfill has mb_strcut().
+        $end = $max;
+        while ($end > 0 && (ord($text[$end]) & 0b1100_0000) === 0b1000_0000) {
+            $end--;
+        }
+        $kept = substr($text, 0, $end);
 
         return $kept . sprintf("\n… cut: %d more characters. Narrow the request to see them.", mb_strlen($text, 'UTF-8') - mb_strlen($kept, 'UTF-8'));
     }
