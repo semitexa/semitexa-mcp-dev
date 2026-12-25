@@ -121,6 +121,17 @@ final class CommandToolsTest extends TestCase
         self::assertSame('Plain words' . "\n" . 'over lines', $text->content[0]['text']);
     }
 
+    /** Without /u, \R ends a line inside «х»: each half was no JSON, and the list came as text. */
+    #[Test]
+    public function a_letter_is_no_end_of_a_line(): void
+    {
+        $this->runner->next = new CommandRun(0, "{\"step\":\"Рух\"}\r\n{\"step\":\"Вхід\"}\r\n", '');
+
+        $answer = $this->tools()->call('probe_ask', ['subject' => 's']);
+
+        self::assertSame([['step' => 'Рух'], ['step' => 'Вхід']], $answer->structured);
+    }
+
     /** ai:verify exits non-zero on a failed check: the agent must read which, not just that it failed. */
     #[Test]
     public function a_command_that_failed_is_a_failure_with_what_it_said(): void
@@ -141,6 +152,17 @@ final class CommandToolsTest extends TestCase
         $text = $this->tools()->call('probe_ask', ['subject' => 's'])->content[0]['text'];
 
         self::assertSame(CommandTools::MAX_TEXT, strpos($text, "\n… cut: 10 more characters."));
+    }
+
+    #[Test]
+    public function a_long_answer_is_not_cut_inside_a_letter(): void
+    {
+        // One byte, then letters of two: the limit falls in the middle of one.
+        $this->runner->next = new CommandRun(0, 'x' . str_repeat('ї', CommandTools::MAX_TEXT), '');
+
+        $text = $this->tools()->call('probe_ask', ['subject' => 's'])->content[0]['text'];
+
+        self::assertSame('x' . str_repeat('ї', intdiv(CommandTools::MAX_TEXT, 2) - 1), strstr($text, "\n…", true));
     }
 
     #[Test]

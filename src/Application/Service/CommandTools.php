@@ -517,7 +517,7 @@ final class CommandTools implements McpToolProviderInterface
             return $whole;
         }
         $lines = [];
-        foreach (preg_split('/\R/', $text) ?: [] as $line) {
+        foreach (preg_split('/\r\n|\n|\r/', $text) ?: [] as $line) {
             if (trim($line) === '') {
                 continue;
             }
@@ -537,7 +537,7 @@ final class CommandTools implements McpToolProviderInterface
             return $text;
         }
 
-        return substr($text, 0, $max) . sprintf("\n… cut: %d more characters. Narrow the request to see them.", strlen($text) - $max);
+        return mb_strcut($text, 0, $max, 'UTF-8') . sprintf("\n… cut: %d more characters. Narrow the request to see them.", strlen($text) - $max);
     }
 
     /** @return list<string> */

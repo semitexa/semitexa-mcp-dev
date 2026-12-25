@@ -110,11 +110,11 @@ final class ProjectDocs implements McpResourceProviderInterface
     /** @return array<string, string> the scalar keys of a page's front matter */
     private static function frontMatter(string $head): array
     {
-        if (preg_match('/\A---\R(.*?)\R---/s', $head, $m) !== 1) {
+        if (preg_match('/\A---(?:\r\n|\n|\r)(.*?)(?:\r\n|\n|\r)---/s', $head, $m) !== 1) {
             return [];
         }
         $meta = [];
-        foreach (preg_split('/\R/', $m[1]) ?: [] as $line) {
+        foreach (preg_split('/\r\n|\n|\r/', $m[1]) ?: [] as $line) {
             if (preg_match('/^([a-z_]+):\s*(.+)$/', $line, $kv) === 1) {
                 $meta[$kv[1]] = trim($kv[2], " \"'");
             }
