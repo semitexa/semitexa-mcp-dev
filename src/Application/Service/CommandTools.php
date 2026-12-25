@@ -537,7 +537,9 @@ final class CommandTools implements McpToolProviderInterface
             return $text;
         }
 
-        return mb_strcut($text, 0, $max, 'UTF-8') . sprintf("\n… cut: %d more characters. Narrow the request to see them.", strlen($text) - $max);
+        $kept = mb_strcut($text, 0, $max, 'UTF-8');
+
+        return $kept . sprintf("\n… cut: %d more characters. Narrow the request to see them.", mb_strlen($text, 'UTF-8') - mb_strlen($kept, 'UTF-8'));
     }
 
     /** @return list<string> */

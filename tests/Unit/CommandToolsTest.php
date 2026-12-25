@@ -162,7 +162,8 @@ final class CommandToolsTest extends TestCase
 
         $text = $this->tools()->call('probe_ask', ['subject' => 's'])->content[0]['text'];
 
-        self::assertSame('x' . str_repeat('ї', intdiv(CommandTools::MAX_TEXT, 2) - 1), strstr($text, "\n…", true));
+        $half = intdiv(CommandTools::MAX_TEXT, 2);
+        self::assertSame('x' . str_repeat('ї', $half - 1) . sprintf("\n… cut: %d more characters. Narrow the request to see them.", $half + 1), $text);
     }
 
     #[Test]
