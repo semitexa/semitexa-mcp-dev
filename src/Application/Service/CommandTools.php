@@ -517,7 +517,7 @@ final class CommandTools implements McpToolProviderInterface
             return $whole;
         }
         $lines = [];
-        foreach (preg_split('/\R/', $text) ?: [] as $line) {
+        foreach (preg_split('/\r\n|\n|\r/', $text) ?: [] as $line) {
             if (trim($line) === '') {
                 continue;
             }
@@ -537,7 +537,14 @@ final class CommandTools implements McpToolProviderInterface
             return $text;
         }
 
-        return substr($text, 0, $max) . sprintf("\n… cut: %d more characters. Narrow the request to see them.", strlen($text) - $max);
+        // Between letters: a byte 10xxxxxx goes on with one. By hand, because no polyfill has mb_strcut().
+        $end = $max;
+        while ($end > 0 && (ord($text[$end]) & 0b1100_0000) === 0b1000_0000) {
+            $end--;
+        }
+        $kept = substr($text, 0, $end);
+
+        return $kept . sprintf("\n… cut: %d more characters. Narrow the request to see them.", mb_strlen($text, 'UTF-8') - mb_strlen($kept, 'UTF-8'));
     }
 
     /** @return list<string> */

@@ -46,6 +46,17 @@ final class ProjectDocsTest extends TestCase
         ], $listed);
     }
 
+    /** Without /u, \R takes the second byte of «х» for the end of a line. */
+    #[Test]
+    public function a_pages_name_keeps_its_letters(): void
+    {
+        file_put_contents($this->root . '/vendor/semitexa/docs/docs/en/events/deferred.md', "---\r\nsummary: Дах---\r\nid: events/deferred\r\ntitle: Рух подій\r\n---\r\n# Рух");
+
+        $page = $this->docs()->resources()[1]->toArray();
+
+        self::assertSame(['Рух подій', 'Дах---'], [$page['name'], $page['description']]);
+    }
+
     #[Test]
     public function a_listed_page_is_read_and_a_uri_outside_the_index_is_not(): void
     {
